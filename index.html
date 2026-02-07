@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Messages From Me</title>
+  <style>
+    body {
+      background: #1e1e2f;
+      color: #f0f0f5;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 0;
+    }
+
+    p.subtitle {
+      margin-top: 5px;
+      font-size: 1.2em;
+      color: #c0c0c8;
+    }
+
+    .emoji-buttons, .special {
+      margin: 20px 0;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-size: 2em;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 15px #ffb3b3;
+    }
+
+    #output {
+      background: #2a2a3d;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      width: 90%;
+      max-width: 600px;
+      min-height: 200px;
+      white-space: pre-wrap;
+    }
+
+    small {
+      display: block;
+      margin-top: 10px;
+      text-align: right;
+      color: #aaa;
+    }
+
+    .special button {
+      font-size: 1em;
+      padding: 12px 20px;
+      background: #6b5b95;
+      color: #f0f0f5;
+      border-radius: 15px;
+      font-weight: bold;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .special button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px #c0a0ff;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>hey, it’s me.</h1>
+  <p class="subtitle">How are you feeling today?</p>
+
+  <div class="emoji-buttons">
+    <button onclick="showMessage('sad')">😞</button>
+    <button onclick="showMessage('tired')">😴</button>
+    <button onclick="showMessage('angry')">😠</button>
+    <button onclick="showMessage('confused')">😕</button>
+    <button onclick="showMessage('okay')">🙂</button>
+    <button onclick="showMessage('hopeful')">✨</button>
+  </div>
+
+  <div class="special">
+    <button onclick="unsureMessage()">When you’re unsure of everything</button>
+  </div>
+
+  <div id="output"></div>
+
+  <script>
+    // ----- Mood Messages (20 each: 10 serious + 10 funny/shady) -----
+    const messages = {
+      sad: [
+        // serious
+        "I know today feels heavier than it should.\nYou don’t have to explain it to me.\nI’m still here.",
+        "If all you did today was get through it, that’s enough.\nI’m serious.",
+        "You don’t need to hide this feeling from me.\nIt doesn’t scare me away.",
+        "I wish I could make this easier for you.\nSince I can’t, I’ll sit with you in it.",
+        "Even on days you feel distant, you’re not distant to me.",
+        "You’re not broken for feeling like this.\nYou’re human.\nAnd I care about you.",
+        "Please don’t measure your worth by how hard today feels.",
+        "I know it hurts in a quiet way.\nThose are the hardest kinds.\nI see you.",
+        "You don’t have to be strong right now.\nYou don’t have to be anything.",
+        "If you need to cry, shut down, or just exist—I’m not judging any of it.",
+        // shady/funny
+        "Wow, so today’s sad again? You’re really sticking to the theme. 😏",
+        "Someone’s feeling dramatic today… I approve. 😂",
+        "Did the universe personally hurt you or are we practicing sadness? 🤔",
+        "I see those tears… and the snarky little smile hiding under them. 😎",
+        "Cry it out, then laugh at the chaos. That’s my advice.",
+        "Oh, sadness called… it wants its fan club back. 😬",
+        "I see you sitting there, all mopey… very aesthetic. 🎨",
+        "Ah yes, the master of tragic vibes strikes again.",
+        "Your sadness is powerful… enough to scare off Mondays. 😏",
+        "Even when you’re sad, you’re ridiculously captivating."
+      ],
+
+      tired: [
+        // serious
+        "You’ve been carrying more than you admit.\nIt makes sense that you’re tired.",
+        "Rest doesn’t undo your effort.\nIt honors it.",
+        "You don’t need to earn a break.\nYou already deserve one.",
+        "If you stop pushing for a while, nothing about you becomes less.",
+        "I hope you let yourself rest without apologizing for it.",
+        "Being tired doesn’t mean you’re failing.\nIt means you’ve been trying.",
+        "You’re allowed to move slowly today.\nOr not at all.",
+        "I’m proud of you, even when all you have left is 'still here.'",
+        "You don’t owe productivity to anyone.\nNot even yourself.",
+        "If you need permission to stop for a bit—this is it.",
+        // shady/funny
+        "Ah, the legendary nap champion strikes again. 🏆",
+        "Sleeping so much, are you running from responsibilities? 😂",
+        "Do you even remember how many alarms you ignored today? 😏",
+        "Tired? Or just avoiding life elegantly? 🤔",
+        "Wow, impressive dedication to horizontal living. 😎",
+        "Your exhaustion is aesthetic, honestly. 🎨",
+        "I see you yawning… very dramatic. 😬",
+        "Nap now, adult later. Classic move. 😏",
+        "Your tiredness is so intense it deserves its own theme song. 🎵",
+        "Being tired never looked this cute before."
+      ],
+
+      angry: [
+        // serious
+        "I know this is frustrating.\nYou’re allowed to feel that.",
+        "Please don’t turn this anger inward.\nYou didn’t fail.",
+        "You tried harder than you think.\nI noticed.",
+        "Being upset doesn’t make you difficult.\nIt makes you honest.",
+        "I wish things had gone easier for you.\nYou deserved that.",
+        "You don’t need to calm down for me.\nI’m not going anywhere.",
+        "This feeling makes sense, even if the situation doesn’t.",
+        "You don’t have to fix this right now.\nYou can just feel it.",
+        "I believe you did the best you could with what you had.",
+        "When this passes—and it will—you’ll still be you.\nAnd that’s more than enough.",
+        // shady/funny
+        "Oh, the rage is strong today! Watch out world. 😏",
+        "Someone woke up on the wrong side of the universe… classic. 😂",
+        "Anger suits you… like a crown of fire. 🔥",
+        "Calm down? Nah, let’s watch the drama unfold. 😎",
+        "I see that scowl… very aesthetic. 🎨",
+        "Ah yes, the master of snarky glares strikes again. 😏",
+        "Your anger is legendary… very Oscar-worthy. 🏆",
+        "Mood: steam coming out of ears. Perfect. 😬",
+        "I love how intense you get… it’s entertaining. 😏",
+        "Anger has never been this stylish before."
+      ],
+
+      confused: [
+        // serious
+        "You don’t need all the answers yet.\nReally.",
+        "Not knowing what comes next doesn’t mean you’re lost.",
+        "You’re allowed to figure this out slowly.\nI won’t rush you.",
+        "I trust you, even when you don’t trust yourself.",
+        "Being unsure doesn’t erase everything you’ve already done.",
+        "You’re not behind.\nYou’re just on your own timeline.",
+        "It’s okay if things don’t make sense right now.\nThey don’t have to.",
+        "I believe in your ability to find your way through this.",
+        "You don’t need clarity today.\nYou just need time.",
+        "Wherever you land, I’m still on your side.",
+        // shady/funny
+        "Confused again? You’re like a human puzzle. 🧩😏",
+        "Lost your keys? Or your entire plan of life? 😂",
+        "Your confusion is adorable. Very chaotic good. 😎",
+        "Which way is up today? Hard to tell, right? 😏",
+        "I love watching your brain do somersaults. 🤸",
+        "Ah yes, the professional overthinker strikes. 😬",
+        "You’re confused… impressively dramatic. 🎭",
+        "Everything makes sense… except you. 😏",
+        "Confusion suits you like a crown. 👑",
+        "Lost in thought? Legendary move. 😎"
+      ],
+
+      okay: [
+        // serious
+        "I’m glad you’re here right now.\nThat’s it. That’s the message.",
+        "You don’t need a big feeling for today to matter.",
+        "I like you on the ordinary days too.",
+        "This version of you—right now—is enough for me.",
+        "Nothing needs to happen next.\nYou can just be here.",
+        "I hope today feels a little lighter knowing someone checked in.",
+        "You don’t have to make this moment special.\nIt already is.",
+        "I’m happy you exist exactly like this.",
+        "Sometimes 'okay' is actually really good.",
+        "I don’t need more from you than this.",
+        // shady/funny
+        "Okay… fine. But that’s suspiciously boring. 😏",
+        "Being okay again? Very inconsistent, I see. 😂",
+        "You look too calm… what’s the plot twist? 🤔",
+        "Oh look, someone’s pleasantly ordinary today. 😎",
+        "Your ‘okay’ energy is strangely chaotic. 😏",
+        "Wow, okay… dramatic in the most subtle way. 😬",
+        "Someone’s being okay to confuse everyone. 😏",
+        "You’re okay… suspiciously okay. 🎭",
+        "I see you pretending not to care. Classic move. 😏",
+        "‘Okay’ never looked this interesting before."
+      ],
+
+      hopeful: [
+        // serious
+        "I see that little spark.\nI’m smiling about it.",
+        "Hold onto this feeling.\nI’ll hold onto it with you.",
+        "You deserve moments like this.\nDon’t talk yourself out of them.",
+        "I believe in what you’re building, even if it’s still blurry.",
+        "Good things finding you doesn’t surprise me at all.",
+        "I’m really happy for you right now.\nTruly.",
+        "Let yourself enjoy this without waiting for it to disappear.",
+        "You earned this feeling more than you know.",
+        "I hope you remember this moment on harder days.",
+        "This is proof you’re moving forward—even gently counts.",
+        // shady/funny
+        "Hopeful, huh? Watch out world, you’re unpredictable. 😏",
+        "Someone’s vibing too high today… dangerous. 😂",
+        "Oh look at you… thriving suspiciously. 😎",
+        "Hopeful energy is off the charts. Very dramatic. 😏",
+        "You’re dangerously optimistic… I see you. 😬",
+        "Your sparkle today is suspiciously powerful. ✨😏",
+        "Ah yes, the master of positivity strikes again. 🎭",
+        "Hopeful? Trying to show off, aren’t you? 😏",
+        "Your glow is intimidating today. 😎",
+        "Hopeful vibes, but I smell mischief. 😏"
+      ]
+    };
+
+    // ----- Show Mood Message -----
+    function showMessage(mood) {
+      const msgs = messages[mood];
+      const message = msgs[Math.floor(Math.random() * msgs.length)];
+      const output = document.getElementById("output");
+      output.innerText = message + "\n\n— me";
+      maybeShowHiddenMessage(); // 2% chance
+    }
+
+    // ----- Unsure-of-Everything Messages -----
+    const unsureMessages = [
+`Hey.
+
+I don’t know what you’re unsure of.  
+I don’t know which thoughts are weighing on you,  
+or which corners of your mind feel like they’re spinning.  
+I don’t know if it’s something small, something enormous,  
+or just everything all at once.
+
+And that’s okay.  
+I don’t need to know.  
+I don’t need a reason to care about you.  
+I just… do.
+
+Even if you can’t put it into words.  
+Even if it feels like the world has left you with no map,  
+I’m still here.  
+I see you.  
+I notice you.  
+I’m quietly rooting for you,  
+even if you can’t feel it right now.
+
+It’s okay to be unsure.  
+It’s okay to feel lost.  
+It’s okay if today doesn’t make sense.  
+It’s okay to just exist.
+
+I wish I could carry some of this for you.  
+I wish I could take the weight off your shoulders,  
+but I can’t.  
+All I can do is stay.  
+All I can do is care.  
+All I can do is remind you that you’re not alone,  
+even when everything feels uncertain,  
+even when it feels like you’re drifting by yourself.
+
+I’m here.  
+I don’t have answers for you.  
+I don’t have solutions.  
+But I have presence.  
+I have care.  
+I have someone who believes in you,  
+someone who thinks you’re enough exactly as you are,  
+someone who isn’t going anywhere.
+
+So breathe.  
+Sit with it.  
+Let yourself be unsure for a while.  
+Let yourself not have it all together.  
+Let yourself just be.
+
+I’m here.  
+Always.  
+Even if you don’t open this,  
+even if you forget it exists,  
+even if nothing changes today—  
+I see you, and I care about you.  
+And that will never go away.`,
+      `I don’t know exactly what’s making everything feel uncertain right now...`,
+      `I don’t know what you’re unsure of, and I don’t have to...`
+    ];
+
+    function unsureMessage() {
+      const message = unsureMessages[Math.floor(Math.random() * unsureMessages.length)];
+      const output = document.getElementById("output");
+      output.innerText = message + "\n\n— me";
+    }
+
+    // ----- Hidden Ultra-Rare Message -----
+    const hiddenMessage = `Hey.
+
+If you found this, it means you stayed a little longer.
+That matters to me.
+
+I made all of this because I care about you—
+not because you were sad,
+not because you needed fixing,
+but because you’re you.
+
+You don’t owe me anything for this.
+You never did.
+
+I just wanted you to have a place
+where someone chose you,
+even on the days you don’t choose yourself.
+
+I’m really glad you exist.
+— me`;
+
+    function maybeShowHiddenMessage() {
+      const alreadySeen = localStorage.getItem("hiddenSeen");
+      const chance = Math.random();
+      if (!alreadySeen && chance < 0.02) { // 2% chance
+        localStorage.setItem("hiddenSeen", "true");
+        const output = document.getElementById("output");
+        output.innerText = hiddenMessage;
+      }
+    }
+  </script>
+</body>
+</html>
